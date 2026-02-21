@@ -1,0 +1,134 @@
+package com.back;
+
+import java.util.Scanner;
+
+public class App {
+
+    Scanner sc = new Scanner(System.in);
+
+    int lastId = 0;
+    WiseSaying[] wiseSayings = new WiseSaying[10];
+    int lastWiseSayingIndex = -1;
+
+    public void run() {
+        System.out.println("== 명언 앱 ==");
+
+        while (true) {
+            System.out.print("명령) ");
+            String cmd = sc.next();
+
+            if (cmd.equals("등록")) {
+                actionWrite();
+            } else if (cmd.equals("목록")) {
+                actionList();
+            } else if (cmd.startsWith("삭제")) {
+                actionDelete(cmd);
+            } else if (cmd.startsWith("수정")) {
+                actionModify(cmd);
+            } else if (cmd.equals("종료")) {
+                break;
+            }
+        }
+    }
+
+    private void actionList() {
+        System.out.println("번호 / 작가 / 명언");
+        System.out.println("--------------------------");
+
+        for (int i = lastWiseSayingIndex; i >= 0; i--) {
+            System.out.println("%d / %s / %s".formatted(wiseSayings[i].getId(), wiseSayings[i].getContent(), wiseSayings[i].getAuthor()));
+        }
+    }
+
+    private void actionWrite() {
+        System.out.print("명언 : ");
+        String content = sc.next();
+        System.out.print("작가 : ");
+        String author = sc.next();
+
+        write(content, author);
+        System.out.println("%d번 명언이 등록되었습니다.".formatted(lastId));
+    }
+
+    private void write(String content, String author) {
+        WiseSaying wiseSaying = new WiseSaying(++lastId, content, author);
+        wiseSayings[++lastWiseSayingIndex] = wiseSaying;
+    }
+
+    private void actionModify(String cmd) {
+        String cmdBit = cmd.split("=")[1];
+        int id = Integer.parseInt(cmdBit);
+
+        WiseSaying wiseSaying = findById(id);
+
+        if (wiseSaying == null ) {
+            System.out.println("%d번 명언은 존재하지 않습니다.".formatted(id));
+            return;
+        }
+
+        System.out.print("명언(기존) : %s\n".formatted(wiseSaying.getContent()));
+        System.out.print("명언 : ");
+        String content = sc.next();
+        System.out.print("작가(기존) : %s\n".formatted(wiseSaying.getAuthor()));
+        System.out.print("작가 : ");
+        String author = sc.next();
+
+        modify(wiseSaying, content, author);
+    }
+
+    private void modify(WiseSaying wiseSaying, String content, String author) {
+        wiseSaying.setContent(content);
+        wiseSaying.setAuthor(author);
+    }
+
+    private WiseSaying findById(int id) {
+
+        int foundedIndex = findIndexById(id);
+
+        if (foundedIndex == -1) {
+            return null;
+        }
+
+        return wiseSayings[foundedIndex];
+    }
+
+    private int findIndexById(int id) {
+
+        for (int i = 0; i <= lastWiseSayingIndex; i++) {
+            if (wiseSayings[i].getId() == id) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private void actionDelete(String cmd) {
+        String cmdBit = cmd.split("=")[1];
+        int id = Integer.parseInt(cmdBit);
+
+        boolean rst = delete(id);
+
+        if (!rst) {
+            System.out.println("%d번 명언은 존재하지 않습니다.".formatted(id));
+            return;
+        }
+
+        System.out.println("%d 명언이 삭제되었습니다.".formatted(id));
+    }
+
+    private boolean delete(int id) {
+
+        int foundIndex = findIndexById(id);
+
+        if (foundIndex == -1) return false;
+
+        for (int i = foundIndex; i < lastWiseSayingIndex; i++) {
+            wiseSayings[i] = wiseSayings[i+1];
+        }
+
+        lastWiseSayingIndex--;
+
+        return true;
+    }
+}
