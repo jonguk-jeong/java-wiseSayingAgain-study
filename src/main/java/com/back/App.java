@@ -1,14 +1,15 @@
 package com.back;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class App {
 
-    Scanner sc = new Scanner(System.in);
+    private Scanner sc = new Scanner(System.in);
 
-    int lastId = 0;
-    WiseSaying[] wiseSayings = new WiseSaying[10];
-    int lastWiseSayingIndex = -1;
+    private int lastId = 0;
+    private List<WiseSaying> wiseSayings = new ArrayList<>();
 
     public void run() {
         System.out.println("== 명언 앱 ==");
@@ -35,8 +36,14 @@ public class App {
         System.out.println("번호 / 작가 / 명언");
         System.out.println("--------------------------");
 
-        for (int i = lastWiseSayingIndex; i >= 0; i--) {
-            System.out.println("%d / %s / %s".formatted(wiseSayings[i].getId(), wiseSayings[i].getContent(), wiseSayings[i].getAuthor()));
+        List<WiseSaying> foundedWiseSayings = new ArrayList<>();
+        for (WiseSaying wiseSaying : wiseSayings.reversed()) {
+            foundedWiseSayings.add(wiseSaying);
+        }
+
+
+        for (WiseSaying wiseSaying : foundedWiseSayings) {
+            System.out.println("%d / %s / %s".formatted(wiseSaying.getId(), wiseSaying.getContent(), wiseSaying.getAuthor()));
         }
     }
 
@@ -52,7 +59,7 @@ public class App {
 
     private void write(String content, String author) {
         WiseSaying wiseSaying = new WiseSaying(++lastId, content, author);
-        wiseSayings[++lastWiseSayingIndex] = wiseSaying;
+        wiseSayings.add(wiseSaying);
     }
 
     private void actionModify(String cmd) {
@@ -89,13 +96,14 @@ public class App {
             return null;
         }
 
-        return wiseSayings[foundedIndex];
+        return wiseSayings.get(foundedIndex);
     }
 
     private int findIndexById(int id) {
 
-        for (int i = 0; i <= lastWiseSayingIndex; i++) {
-            if (wiseSayings[i].getId() == id) {
+        for (int i = 0; i < wiseSayings.size(); i++) {
+            WiseSaying foundedWiseSaying = wiseSayings.get(i);
+            if (foundedWiseSaying.getId() == id) {
                 return i;
             }
         }
@@ -123,11 +131,7 @@ public class App {
 
         if (foundIndex == -1) return false;
 
-        for (int i = foundIndex; i < lastWiseSayingIndex; i++) {
-            wiseSayings[i] = wiseSayings[i+1];
-        }
-
-        lastWiseSayingIndex--;
+        wiseSayings.remove(foundIndex);
 
         return true;
     }
